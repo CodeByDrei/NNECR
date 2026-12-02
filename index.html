@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grade check</title>
+<style>
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --ink: #1b2330;
+  --muted: #5d6675;
+  --line: #cfd3da;
+  --accent: #1f4fd8;
+  --accent-ink: #ffffff;
+  --term-bg: #0f1724;
+  --term-ink: #7fd6ff;
+  --error: #b3261e;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1220; --surface: #151d2e; --ink: #e8ecf4; --muted: #9aa4b6;
+    --line: #2b3650; --accent: #6b92ff; --accent-ink: #0c1220;
+    --term-bg: #070b14; --term-ink: #7fd6ff; --error: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1220; --surface: #151d2e; --ink: #e8ecf4; --muted: #9aa4b6;
+  --line: #2b3650; --accent: #6b92ff; --accent-ink: #0c1220;
+  --term-bg: #070b14; --term-ink: #7fd6ff; --error: #ff8a80;
+  color-scheme: dark;
+}
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  display: grid; place-items: center; padding: 24px;
+}
+main { width: min(860px, 100%); }
+h1 {
+  font-family: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em;
+}
+.lede { margin: 0 0 28px; color: var(--muted); }
+.row { display: grid; grid-template-columns: 2fr 1.3fr 1fr; gap: 14px; }
+label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+input {
+  width: 100%; padding: 14px 14px; font: inherit; font-size: 1rem;
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 6px;
+}
+input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input[aria-invalid="true"] { border-color: var(--error); }
+.hint { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; min-height: 1.2em; }
+.hint.err { color: var(--error); }
+button {
+  margin-top: 22px; padding: 14px 26px; font: inherit; font-weight: 600; font-size: 1rem;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; cursor: pointer;
+}
+button:active { transform: translateY(1px); }
+[hidden] { display: none !important; }
+
+#terminal {
+  background: var(--term-bg); color: var(--term-ink);
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.95rem; line-height: 1.5; padding: 22px; border-radius: 8px;
+  min-height: 160px; word-break: break-all; overflow: hidden;
+}
+#terminal .cur { display: inline-block; width: 0.6em; height: 1.1em; background: var(--term-ink); vertical-align: text-bottom; animation: blink 0.8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#result { background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px; padding: 28px; }
+#result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
+#result dt { color: var(--muted); }
+#result dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.grade { margin-top: 24px; padding-top: 20px; border-top: 1.5px solid var(--line); display: flex; align-items: baseline; gap: 16px; }
+.grade span { color: var(--muted); }
+.grade strong { font-family: "IBM Plex Serif", Georgia, serif; font-size: clamp(2.5rem, 9vw, 4rem); line-height: 1; }
+#result.show { animation: reveal 0.5s ease-out; }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.again { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { #result.show { animation: none; } #terminal .cur { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Grade check</h1>
+  <p class="lede">Enter your details to see your grade.</p>
+
+  <form id="form" novalidate>
+    <div class="row">
+      <div>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div>
+        <label for="sid">Student ID</label>
+        <input id="sid" name="sid" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="sidHint">
+        <p class="hint" id="sidHint">Numbers and dashes only.</p>
+      </div>
+      <div>
+        <label for="section">Section</label>
+        <input id="section" name="section" type="text" autocomplete="off" required>
+      </div>
+    </div>
+    <p class="hint err" id="formErr" role="alert"></p>
+    <button type="submit">Show my grade</button>
+  </form>
+
+  <div id="terminal" hidden aria-live="off"><span id="stream"></span><span class="cur"></span></div>
+
+  <section id="result" hidden aria-live="polite">
+    <dl>
+      <dt>Name</dt><dd id="rName"></dd>
+      <dt>Student ID</dt><dd id="rSid"></dd>
+      <dt>Section</dt><dd id="rSection"></dd>
+    </dl>
+    <div class="grade"><span>Grade</span><strong id="rGrade"></strong></div>
+    <button type="button" class="again" id="again">Check another</button>
+  </section>
+</main>
+
+<script>
+/* ===== EDIT YOUR GRADES HERE =====
+   Option A: give each student ID its own grade.
+   Option B: leave GRADES empty and set DEFAULT_GRADE for everyone. */
+const GRADES = {
+  // "2023-00123": "1.25",
+  // "2023-00456": "2.00",
+};
+const DEFAULT_GRADE = "1.00";
+/* ================================= */
+
+const $ = (id) => document.getElementById(id);
+const form = $("form"), sid = $("sid"), term = $("terminal"), stream = $("stream"),
+      result = $("result"), formErr = $("formErr"), sidHint = $("sidHint");
+
+// Student ID: keep only digits and dashes (typing and pasting).
+sid.addEventListener("input", () => {
+  const cleaned = sid.value.replace(/[^0-9-]/g, "");
+  if (cleaned !== sid.value) {
+    sid.value = cleaned;
+    sidHint.textContent = "Only numbers and dashes are allowed.";
+    sidHint.classList.add("err");
+  } else {
+    sidHint.textContent = "Numbers and dashes only.";
+    sidHint.classList.remove("err");
+  }
+});
+
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CHARS = "0123456789abcdef0123456789abcdef#$%&*+/<>=:;|~";
+
+function randomRun(duration, done) {
+  term.hidden = false;
+  stream.textContent = "";
+  const start = performance.now();
+  const timer = setInterval(() => {
+    let chunk = "";
+    for (let i = 0; i < 14; i++) chunk += CHARS[Math.floor(Math.random() * CHARS.length)];
+    stream.textContent += chunk;
+    if (performance.now() - start >= duration) { clearInterval(timer); done(); }
+  }, 20);
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("name").value.trim(), id = sid.value.trim(), section = $("section").value.trim();
+  if (!name || !id || !section) { formErr.textContent = "Fill in all three fields."; return; }
+  if (!/^[0-9-]+$/.test(id)) { formErr.textContent = "Student ID can only contain numbers and dashes."; return; }
+  formErr.textContent = "";
+  form.hidden = true;
+
+  randomRun(reduce ? 600 : 3200, () => {
+    // pause: the line stops, cursor keeps blinking
+    setTimeout(() => {
+      term.hidden = true;
+      $("rName").textContent = name;
+      $("rSid").textContent = id;
+      $("rSection").textContent = section;
+      $("rGrade").textContent = GRADES[id] ?? DEFAULT_GRADE;
+      result.hidden = false;
+      result.classList.remove("show"); void result.offsetWidth; result.classList.add("show");
+    }, reduce ? 300 : 1400);
+  });
+});
+
+$("again").addEventListener("click", () => {
+  result.hidden = true;
+  form.reset();
+  sidHint.textContent = "Numbers and dashes only.";
+  sidHint.classList.remove("err");
+  form.hidden = false;
+  $("name").focus();
+});
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Grade check</title>
+<title>Student portal</title>
 <style>
 :root {
   --bg: #f3f1ec;
@@ -80,9 +80,11 @@ button:active { transform: translateY(1px); }
 #result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
 #result dt { color: var(--muted); }
 #result dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.grade { margin-top: 24px; padding-top: 20px; border-top: 1.5px solid var(--line); display: flex; align-items: baseline; gap: 16px; }
-.grade span { color: var(--muted); }
-.grade strong { font-family: "IBM Plex Serif", Georgia, serif; font-size: clamp(2.5rem, 9vw, 4rem); line-height: 1; }
+#rows { margin-top: 24px; border-top: 1.5px solid var(--line); }
+.res { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
+.res .subj { font-size: 1.1rem; color: var(--muted); min-width: 3ch; }
+.res .val { font-family: "IBM Plex Serif", Georgia, serif; font-size: clamp(2rem, 8vw, 3.25rem); font-weight: 600; line-height: 1; min-width: 2ch; text-align: right; }
+.res [contenteditable="true"] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; color: var(--ink); }
 #result.show { animation: reveal 0.5s ease-out; }
 @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .again { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
@@ -92,8 +94,8 @@ button:active { transform: translateY(1px); }
 </head>
 <body>
 <main>
-  <h1>NNECR+_</h1>
-  <p class="lede">===</p>
+  <h1>Student portal</h1>
+  <p class="lede">Enter your details to continue.</p>
 
   <form id="form" novalidate>
     <div class="row">
@@ -102,7 +104,7 @@ button:active { transform: translateY(1px); }
         <input id="name" name="name" type="text" autocomplete="name" required>
       </div>
       <div>
-        <label for="sid">LRN</label>
+        <label for="sid">Student ID</label>
         <input id="sid" name="sid" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="sidHint">
         <p class="hint" id="sidHint">Numbers and dashes only.</p>
       </div>
@@ -112,7 +114,7 @@ button:active { transform: translateY(1px); }
       </div>
     </div>
     <p class="hint err" id="formErr" role="alert"></p>
-    <button type="submit">Penetrate</button>
+    <button type="submit">Submit</button>
   </form>
 
   <div id="terminal" hidden aria-live="off"><span id="stream"></span><span class="cur"></span></div>
@@ -123,21 +125,20 @@ button:active { transform: translateY(1px); }
       <dt>Student ID</dt><dd id="rSid"></dd>
       <dt>Section</dt><dd id="rSection"></dd>
     </dl>
-    <div class="grade"><span>Grade</span><strong id="rGrade"></strong></div>
-    <button type="button" class="again" id="again">Check another</button>
+    <div id="rows"></div>
+    <button type="button" class="again" id="again">Back</button>
   </section>
 </main>
 
 <script>
-/* ===== EDIT YOUR GRADES HERE =====
-   Option A: give each student ID its own grade.
-   Option B: leave GRADES empty and set DEFAULT_GRADE for everyone. */
-const GRADES = {
-  // "2023-00123": "1.25",
-  // "2023-00456": "2.00",
-};
-const DEFAULT_GRADE = "78";
-/* ================================= */
+/* ===== EDIT YOUR RESULTS HERE =====
+   One row per subject. Add more lines if you like.
+   You can also click any subject or number on the result screen
+   to edit it live (press Enter when done). */
+const RESULTS = [
+  { subject: "Mathematics", value: "1.00" },
+];
+/* =================================== */
 
 const $ = (id) => document.getElementById(id);
 const form = $("form"), sid = $("sid"), term = $("terminal"), stream = $("stream"),
@@ -179,19 +180,39 @@ form.addEventListener("submit", (e) => {
   formErr.textContent = "";
   form.hidden = true;
 
-  randomRun(reduce ? 600 : 3200, () => {
+  randomRun(reduce ? 600 : 4000, () => {
     // pause: the line stops, cursor keeps blinking
     setTimeout(() => {
       term.hidden = true;
       $("rName").textContent = name;
       $("rSid").textContent = id;
       $("rSection").textContent = section;
-      $("rGrade").textContent = GRADES[id] ?? DEFAULT_GRADE;
+      renderRows();
       result.hidden = false;
       result.classList.remove("show"); void result.offsetWidth; result.classList.add("show");
-    }, reduce ? 300 : 1400);
+    }, reduce ? 300 : 20000);
   });
 });
+
+function makeEditable(el) {
+  el.addEventListener("click", () => {
+    el.contentEditable = "true"; el.focus();
+    const r = document.createRange(); r.selectNodeContents(el);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+  el.addEventListener("blur", () => { el.contentEditable = "false"; });
+}
+function renderRows() {
+  const box = $("rows"); box.textContent = "";
+  RESULTS.forEach((r) => {
+    const row = document.createElement("div"); row.className = "res";
+    const sub = document.createElement("span"); sub.className = "subj"; sub.textContent = r.subject;
+    const val = document.createElement("strong"); val.className = "val"; val.textContent = r.value;
+    makeEditable(sub); makeEditable(val);
+    row.append(sub, val); box.append(row);
+  });
+}
 
 $("again").addEventListener("click", () => {
   result.hidden = true;

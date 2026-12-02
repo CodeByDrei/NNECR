@@ -1,227 +1,89 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student portal</title>
 <style>
-:root {
-  --bg: #f3f1ec;
-  --surface: #ffffff;
-  --ink: #1b2330;
-  --muted: #5d6675;
-  --line: #cfd3da;
-  --accent: #1f4fd8;
-  --accent-ink: #ffffff;
-  --term-bg: #0f1724;
-  --term-ink: #7fd6ff;
-  --error: #b3261e;
-  color-scheme: light;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0c1220; --surface: #151d2e; --ink: #e8ecf4; --muted: #9aa4b6;
-    --line: #2b3650; --accent: #6b92ff; --accent-ink: #0c1220;
-    --term-bg: #070b14; --term-ink: #7fd6ff; --error: #ff8a80;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0c1220; --surface: #151d2e; --ink: #e8ecf4; --muted: #9aa4b6;
-  --line: #2b3650; --accent: #6b92ff; --accent-ink: #0c1220;
-  --term-bg: #070b14; --term-ink: #7fd6ff; --error: #ff8a80;
-  color-scheme: dark;
-}
-html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0; min-height: 100%;
-  background: var(--bg); color: var(--ink);
-  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  display: grid; place-items: center; padding: 24px;
-}
-main { width: min(860px, 100%); }
-h1 {
-  font-family: "IBM Plex Serif", Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em;
-}
-.lede { margin: 0 0 28px; color: var(--muted); }
-.row { display: grid; grid-template-columns: 2fr 1.3fr 1fr; gap: 14px; }
-label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
-input {
-  width: 100%; padding: 14px 14px; font: inherit; font-size: 1rem;
-  background: var(--surface); color: var(--ink);
-  border: 1.5px solid var(--line); border-radius: 6px;
-}
-input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-input[aria-invalid="true"] { border-color: var(--error); }
-.hint { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; min-height: 1.2em; }
-.hint.err { color: var(--error); }
-button {
-  margin-top: 22px; padding: 14px 26px; font: inherit; font-weight: 600; font-size: 1rem;
-  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; cursor: pointer;
-}
-button:active { transform: translateY(1px); }
-[hidden] { display: none !important; }
-
-#terminal {
-  background: var(--term-bg); color: var(--term-ink);
-  font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.95rem; line-height: 1.5; padding: 22px; border-radius: 8px;
-  min-height: 160px; word-break: break-all; overflow: hidden;
-}
-#terminal .cur { display: inline-block; width: 0.6em; height: 1.1em; background: var(--term-ink); vertical-align: text-bottom; animation: blink 0.8s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-
-#result { background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px; padding: 28px; }
-#result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; }
-#result dt { color: var(--muted); }
-#result dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-#rows { margin-top: 24px; border-top: 1.5px solid var(--line); }
-.res { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
-.res .subj { font-size: 1.1rem; color: var(--muted); min-width: 3ch; }
-.res .val { font-family: "IBM Plex Serif", Georgia, serif; font-size: clamp(2rem, 8vw, 3.25rem); font-weight: 600; line-height: 1; min-width: 2ch; text-align: right; }
-.res [contenteditable="true"] { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; color: var(--ink); }
-#result.show { animation: reveal 0.5s ease-out; }
-@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.again { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
-@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { #result.show { animation: none; } #terminal .cur { animation: none; } }
+body { background: #000; color: #0f0; font-family: monospace; font-size: 16px; margin: 10px; }
+input, button { background: #000; color: #0f0; border: 1px solid #0f0; font-family: monospace; font-size: 16px; padding: 4px; }
+button { cursor: pointer; }
+#line { word-break: break-all; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Student portal</h1>
-  <p class="lede">Enter your details to continue.</p>
 
-  <form id="form" novalidate>
-    <div class="row">
-      <div>
-        <label for="name">Name</label>
-        <input id="name" name="name" type="text" autocomplete="name" required>
-      </div>
-      <div>
-        <label for="sid">Student ID</label>
-        <input id="sid" name="sid" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="sidHint">
-        <p class="hint" id="sidHint">Numbers and dashes only.</p>
-      </div>
-      <div>
-        <label for="section">Section</label>
-        <input id="section" name="section" type="text" autocomplete="off" required>
-      </div>
-    </div>
-    <p class="hint err" id="formErr" role="alert"></p>
-    <button type="submit">Submit</button>
-  </form>
+<h3>student portal</h3>
 
-  <div id="terminal" hidden aria-live="off"><span id="stream"></span><span class="cur"></span></div>
+<div id="form">
+  name: <input id="name">
+  id: <input id="sid">
+  section: <input id="section">
+  <button onclick="go()">submit</button>
+  <div id="err" style="color:red"></div>
+</div>
 
-  <section id="result" hidden aria-live="polite">
-    <dl>
-      <dt>Name</dt><dd id="rName"></dd>
-      <dt>Student ID</dt><dd id="rSid"></dd>
-      <dt>Section</dt><dd id="rSection"></dd>
-    </dl>
-    <div id="rows"></div>
-    <button type="button" class="again" id="again">Back</button>
-  </section>
-</main>
+<div id="line" style="display:none"></div>
+
+<div id="result" style="display:none"></div>
 
 <script>
-/* ===== EDIT YOUR RESULTS HERE =====
-   One row per subject. Add more lines if you like.
-   You can also click any subject or number on the result screen
-   to edit it live (press Enter when done). */
-const RESULTS = [
-  { subject: "Mathematics", value: "78" },
+// ===== EDIT HERE: subject and number (add more lines if you want) =====
+var RESULTS = [
+  ["Mathematics", "1.00"],
 ];
-/* =================================== */
+// ======================================================================
 
-const $ = (id) => document.getElementById(id);
-const form = $("form"), sid = $("sid"), term = $("terminal"), stream = $("stream"),
-      result = $("result"), formErr = $("formErr"), sidHint = $("sidHint");
+// student id: numbers and - only
+document.getElementById("sid").oninput = function () {
+  this.value = this.value.replace(/[^0-9-]/g, "");
+};
 
-// Student ID: keep only digits and dashes (typing and pasting).
-sid.addEventListener("input", () => {
-  const cleaned = sid.value.replace(/[^0-9-]/g, "");
-  if (cleaned !== sid.value) {
-    sid.value = cleaned;
-    sidHint.textContent = "Only numbers and dashes are allowed.";
-    sidHint.classList.add("err");
-  } else {
-    sidHint.textContent = "Numbers and dashes only.";
-    sidHint.classList.remove("err");
-  }
-});
+function go() {
+  var n = document.getElementById("name").value.trim();
+  var i = document.getElementById("sid").value.trim();
+  var s = document.getElementById("section").value.trim();
+  if (!n || !i || !s) { document.getElementById("err").innerText = "fill everything"; return; }
 
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const CHARS = "0123456789abcdef0123456789abcdef#$%&*+/<>=:;|~";
+  document.getElementById("form").style.display = "none";
+  var line = document.getElementById("line");
+  line.style.display = "block";
 
-function randomRun(duration, done) {
-  term.hidden = false;
-  stream.textContent = "";
-  const start = performance.now();
-  const timer = setInterval(() => {
-    let chunk = "";
-    for (let i = 0; i < 14; i++) chunk += CHARS[Math.floor(Math.random() * CHARS.length)];
-    stream.textContent += chunk;
-    if (performance.now() - start >= duration) { clearInterval(timer); done(); }
+  // fast random typing
+  var chars = "0123456789abcdef#$%&*+/<>=:;|~";
+  var start = Date.now();
+  var t = setInterval(function () {
+    for (var k = 0; k < 14; k++) line.innerText += chars[Math.floor(Math.random() * chars.length)];
+    if (Date.now() - start > 4000) {
+      clearInterval(t);
+      // pause (20 seconds)
+      setTimeout(function () { show(n, i, s); }, 20000);
+    }
   }, 20);
 }
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = $("name").value.trim(), id = sid.value.trim(), section = $("section").value.trim();
-  if (!name || !id || !section) { formErr.textContent = "Fill in all three fields."; return; }
-  if (!/^[0-9-]+$/.test(id)) { formErr.textContent = "Student ID can only contain numbers and dashes."; return; }
-  formErr.textContent = "";
-  form.hidden = true;
-
-  randomRun(reduce ? 600 : 4000, () => {
-    // pause: the line stops, cursor keeps blinking
-    setTimeout(() => {
-      term.hidden = true;
-      $("rName").textContent = name;
-      $("rSid").textContent = id;
-      $("rSection").textContent = section;
-      renderRows();
-      result.hidden = false;
-      result.classList.remove("show"); void result.offsetWidth; result.classList.add("show");
-    }, reduce ? 300 : 20000);
-  });
-});
-
-function makeEditable(el) {
-  el.addEventListener("click", () => {
-    el.contentEditable = "true"; el.focus();
-    const r = document.createRange(); r.selectNodeContents(el);
-    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-  });
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
-  el.addEventListener("blur", () => { el.contentEditable = "false"; });
-}
-function renderRows() {
-  const box = $("rows"); box.textContent = "";
-  RESULTS.forEach((r) => {
-    const row = document.createElement("div"); row.className = "res";
-    const sub = document.createElement("span"); sub.className = "subj"; sub.textContent = r.subject;
-    const val = document.createElement("strong"); val.className = "val"; val.textContent = r.value;
-    makeEditable(sub); makeEditable(val);
-    row.append(sub, val); box.append(row);
-  });
+function show(n, i, s) {
+  document.getElementById("line").style.display = "none";
+  var r = document.getElementById("result");
+  r.style.display = "block";
+  var html = "name: " + esc(n) + "<br>id: " + esc(i) + "<br>section: " + esc(s) + "<br><br>";
+  for (var x = 0; x < RESULTS.length; x++) {
+    html += "<span class='e'>" + esc(RESULTS[x][0]) + "</span> &nbsp; <span class='e' style='font-size:28px'>" + esc(RESULTS[x][1]) + "</span><br>";
+  }
+  r.innerHTML = html;
+  // click any subject/number to edit it, press Enter when done
+  var els = r.getElementsByClassName("e");
+  for (var y = 0; y < els.length; y++) {
+    els[y].onclick = function () { this.contentEditable = true; this.focus(); };
+    els[y].onkeydown = function (e) { if (e.key == "Enter") { e.preventDefault(); this.blur(); } };
+    els[y].onblur = function () { this.contentEditable = false; };
+  }
 }
 
-$("again").addEventListener("click", () => {
-  result.hidden = true;
-  form.reset();
-  sidHint.textContent = "Numbers and dashes only.";
-  sidHint.classList.remove("err");
-  form.hidden = false;
-  $("name").focus();
-});
+function esc(t) {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 </script>
+
 </body>
 </html>
